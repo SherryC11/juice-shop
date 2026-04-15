@@ -24,17 +24,18 @@ function favicon () {
 
 export function getUserProfile () {
   return async (req: Request, res: Response, next: NextFunction) => {
+    const loggedInUser = security.authenticatedUsers.get(req.cookies.token)
+    if (!loggedInUser) {
+      res.redirect(process.env.BASE_PATH + '/#/login')
+      return
+    }
+
     let template: string
     try {
       template = await fs.readFile('views/userProfile.pug', { encoding: 'utf-8' })
     } catch (err) {
       next(err)
       return
-    }
-
-    const loggedInUser = security.authenticatedUsers.get(req.cookies.token)
-    if (!loggedInUser) {
-      next(new Error('Blocked illegal activity by ' + req.socket.remoteAddress)); return
     }
 
     let user: UserModel | null

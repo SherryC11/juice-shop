@@ -4,7 +4,6 @@
  */
 
 import * as frisby from 'frisby'
-import config from 'config'
 
 const URL = 'http://localhost:3000'
 
@@ -26,12 +25,10 @@ beforeAll(() => {
 })
 
 describe('/profile', () => {
-  it('GET user profile is forbidden for unauthenticated user', () => {
+  it('GET user profile redirects unauthenticated user to login', () => {
     return frisby.get(`${URL}/profile`)
-      .expect('status', 500)
-      .expect('header', 'content-type', /text\/html/)
-      .expect('bodyContains', `<h1>${config.get<string>('application.name')} (Express`)
-      .expect('bodyContains', 'Error: Blocked illegal activity')
+      .expect('status', 302)
+      .expect('header', 'location', /\/#\/login$/)
   })
 
   it('GET user profile of authenticated user', () => {
